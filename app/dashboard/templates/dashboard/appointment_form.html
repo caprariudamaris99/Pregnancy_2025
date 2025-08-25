@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ title }}</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-2">{{ form.when.label }} {{ form.when(class="form-control") }}
+        <div class="form-text">Alege data & ora programării</div>
+    </div>
+    <div class="mb-2">
+        <label class="form-label">Durata (minute)</label>
+        <input type="number" name="duration_min" class="form-control" min="5" step="5" value="60">
+    </div>
+    <div class="mb-2">{{ form.kind.label }} {{ form.kind(class="form-control") }}</div>
+    <div class="mb-2">{{ form.location.label }} {{ form.location(class="form-control") }}</div>
+    <div class="mb-2">{{ form.notes.label }} {{ form.notes(class="form-control", rows="3") }}</div>
+    {{ form.submit(class="btn btn-success") }}
+    <a class="btn btn-link" href="{{ url_for('dashboard.appointments_list') }}">Înapoi</a>
+</form>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Măsurările mele</h2>
+
+<p><a class="btn btn-primary" href="{{ url_for('dashboard.measurements_new') }}">➕ Adaugă măsurare</a></p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Data</th>
+            <th>Greutate (kg)</th>
+            <th>TA (mmHg)</th>
+            <th>Glicemie</th>
+            <th>Acțiuni</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for it in items %}
+        <tr>
+            <td>{{ it.date }}</td>
+            <td>{{ it.weight or "-" }}</td>
+            <td>
+                {% if it.systolic or it.diastolic %}
+                {{ it.systolic or "?" }}/{{ it.diastolic or "?" }}
+                {% else %}-{% endif %}
+            </td>
+            <td>{{ it.glucose or "-" }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-secondary"
+                    href="{{ url_for('dashboard.measurements_edit', mid=it.id) }}">Editează</a>
+                <form method="post" action="{{ url_for('dashboard.measurements_delete', mid=it.id) }}"
+                    style="display:inline" onsubmit="return confirm('Ștergi măsurarea?');">
+                    <button class="btn btn-sm btn-outline-danger">Șterge</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

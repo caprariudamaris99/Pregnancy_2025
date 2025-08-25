@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="dashboard-bg">
+    <div class="container py-4 dashboard-content">
+
+        <section class="py-5 mb-4 rounded-4" style="background: url('{{ bg_url }}') center/cover no-repeat;">
+            <div class="container py-4">
+                <div class="row align-items-center">
+                    <div class="col-12 col-lg-6">
+                        <div class="bg-white bg-opacity-75 p-4 rounded-4 shadow-sm">
+                            <h2 class="mb-1">{% if current_user.is_authenticated %}
+                                {% set display_name = current_user.name or current_user.email %}
+                                Bun venit, {{ display_name }}
+                                {% endif %}
+                            </h2>
+                            {% if saptamana_curenta %}
+                            <p class="lead mb-3">Săptămâna de sarcină: <strong>{{ saptamana_curenta }}</strong></p>
+                            <div class="d-flex align-items-center gap-3">
+                                {% if baby_img %}
+                                <img src="{{ baby_img }}" alt="Bebe săpt. {{ saptamana_curenta }}" width="96"
+                                    height="96" class="rounded-circle border shadow-sm">
+                                {% endif %}
+                                {% if info_url %}
+                                <a class="btn btn-outline-secondary w-100"
+                                    href="{{ url_for('informatii.home', week=saptamana_curenta or 1) }}#main">
+                                    📚 Citește despre săptămâna {{ saptamana_curenta }}
+                                </a>
+
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <p class="mb-3">Completează data ultimei menstruații pentru a vedea săptămâna curentă.</p>
+                            <a class="btn btn-primary" href="{{ url_for('dashboard.personal_data') }}">📝 Date
+                                personale</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRAFICE -->
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Greutate (kg)</h5>
+                        <canvas id="weightChart" height="120"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Tensiune arterială (mmHg)</h5>
+                        <canvas id="bpChart" height="120"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Glicemie</h5>
+                        <canvas id="glucoseChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- URMĂTOAREA PROGRAMARE -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <h5 class="card-title mb-1">📌 Următoarea programare</h5>
+                    {% if next_appt %}
+                    <div class="text-muted">
+                        {{ next_appt.date.strftime("%d %b %Y, %H:%M") }} — {{ next_appt.title or "Consultație" }}
+                        {% if next_appt.location %} @ {{ next_appt.location }}{% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-muted">Nicio programare viitoare.</div>
+                    {% endif %}
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-primary" href="{{ url_for('dashboard.appointments_new') }}">➕ Adaugă</a>
+                    <a class="btn btn-outline-secondary" href="{{ url_for('dashboard.appointments_list') }}">📋 Vezi
+                        toate</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPORT -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">⬇️ Exportă date</h5>
+                <form id="exportExcelForm" method="get" action="{{ url_for('export.export_excel') }}"
+                    class="row g-2 align-items-end">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">De la</label>
+                        <input type="date" name="start" class="form-control">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Până la</label>
+                        <input type="date" name="end" class="form-control">
+                    </div>
+                    <div class="col-12 col-md-4 d-flex gap-2">
+                        <button class="btn btn-outline-secondary" type="submit">⬇️ Excel</button>
+                        <a id="pdfExportBtn" class="btn btn-outline-secondary"
+                            href="{{ url_for('export.export_pdf') }}">⬇️ PDF</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- JS doar pentru grafice + sync export PDF -->
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        // sincronizează parametrii start/end și pentru PDF
+        const pdfBtn = document.getElementById('pdfExportBtn');
+        const form = document.getElementById('exportExcelForm');
+        if (pdfBtn && form) {
+            pdfBtn.addEventListener('click', function (e) {
+                const start = form.querySelector('input[name="start"]').value;
+                const end = form.querySelector('input[name="end"]').value;
+                const u = new URL(this.href, window.location.origin);
+                if (start) u.searchParams.set('start', start);
+                if (end) u.searchParams.set('end', end);
+                this.href = u.toString();
+            });
+        }
+
+        // încarcă graficele (Chart.js)
+        try {
+            const resp = await fetch("{{ url_for('dashboard.measurements_json') }}?limit=90");
+            const data = await resp.json();
+
+            const wctx = document.getElementById('weightChart').getContext('2d');
+            new Chart(wctx, {
+                type: 'line',
+                data: { labels: data.labels, datasets: [{ label: 'Greutate (kg)', data: data.weight, spanGaps: true, tension: 0.25 }] },
+                options: { responsive: true, interaction: { mode: 'index', intersect: false }, scales: { x: { title: { display: true, text: 'Data' } }, y: { title: { display: true, text: 'kg' } } } }
+            });
+
+            const bctx = document.getElementById('bpChart').getContext('2d');
+            new Chart(bctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels, datasets: [
+                        { label: 'Sistolică', data: data.systolic, spanGaps: true, tension: 0.25 },
+                        { label: 'Diastolică', data: data.diastolic, spanGaps: true, tension: 0.25 }
+                    ]
+                },
+                options: { responsive: true, interaction: { mode: 'index', intersect: false }, scales: { x: { title: { display: true, text: 'Data' } }, y: { title: { display: true, text: 'mmHg' } } } }
+            });
+
+            const gctx = document.getElementById('glucoseChart').getContext('2d');
+            new Chart(gctx, {
+                type: 'line',
+                data: { labels: data.labels, datasets: [{ label: 'Glicemie', data: data.glucose, spanGaps: true, tension: 0.25 }] },
+                options: { responsive: true, interaction: { mode: 'index', intersect: false }, scales: { x: { title: { display: true, text: 'Data' } }, y: { title: { display: true, text: '' } } } }
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    });
+</script>
+
+{% endblock %}

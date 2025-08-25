@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Eroare server — 500{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4">500</h1>
+    <p class="lead">A apărut o eroare neașteptată. Am notat-o și o vom investiga.</p>
+    <p class="text-muted">Încearcă din nou sau revino mai târziu.</p>
+    <a class="btn btn-primary mt-3" href="{{ url_for('dashboard.dashboard_home') }}">Înapoi la dashboard</a>
+</div>
+{% endblock %}

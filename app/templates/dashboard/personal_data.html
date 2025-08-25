@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📄 Date personale</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+
+    <p>{{ form.full_name.label }}<br>{{ form.full_name(size=40) }}</p>
+    <p>{{ form.birth_date.label }}<br>{{ form.birth_date() }}</p>
+    <p>{{ form.last_menstrual_date.label }}<br>{{ form.last_menstrual_date() }}</p>
+    <p>{{ form.phone.label }}<br>{{ form.phone(size=30) }}</p>
+    <p>{{ form.email.label }}<br>{{ form.email(size=40) }}</p>
+    <p>{{ form.address.label }}<br>{{ form.address(size=60) }}</p>
+    <p>{{ form.rh.label }}<br>{{ form.rh() }}</p>
+    <p>{{ form.medical_history.label }}<br>{{ form.medical_history(rows=4, cols=50) }}</p>
+
+    <p>{{ form.submit(class="btn btn-primary") }}</p>
+</form>
+{% endblock %}

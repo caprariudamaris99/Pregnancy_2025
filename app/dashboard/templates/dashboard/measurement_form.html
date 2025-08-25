@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ title }}</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+
+    <div class="mb-2">
+        {{ form.date.label }} {{ form.date(class="form-control", type="date") }}
+    </div>
+    <div class="mb-2">
+        {{ form.weight.label }} {{ form.weight(class="form-control", step="0.1") }}
+    </div>
+    <div class="mb-2">
+        {{ form.systolic.label }} {{ form.systolic(class="form-control") }}
+    </div>
+    <div class="mb-2">
+        {{ form.diastolic.label }} {{ form.diastolic(class="form-control") }}
+    </div>
+    <div class="mb-2">
+        {{ form.glucose.label }} {{ form.glucose(class="form-control", step="0.1") }}
+    </div>
+    <div class="mb-2">
+        {{ form.notes.label }} {{ form.notes(class="form-control", rows="3") }}
+    </div>
+
+    {{ form.submit(class="btn btn-success") }}
+    <a class="btn btn-link" href="{{ url_for('dashboard.measurements_list') }}">Înapoi</a>
+</form>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Programările mele</h2>
+<p><a href="{{ url_for('dashboard.appointments_new') }}" class="btn btn-primary">➕ Adaugă programare</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('dashboard.appointments_ics_all') }}">📅 Descarcă toate
+        (ICS)</a>
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Data & Ora</th>
+            <th>Tip</th>
+            <th>Locație</th>
+            <th>Note</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for it in items %}
+        <tr>
+            <td>
+                {% set dt = appt.start_at or appt.when %}
+                {{ dt and dt.strftime("%Y-%m-%d %H:%M") or "-" }}
+
+            </td>
+            <td>{{ it.kind }}</td>
+            <td>{{ it.location or "-" }}</td>
+            <td>{{ it.notes or "-" }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-primary"
+                    href="{{ url_for('dashboard.appointment_ics', aid=it.id) }}">ICS</a>
+                <a class="btn btn-sm btn-outline-secondary"
+                    href="{{ url_for('dashboard.appointments_edit', aid=it.id) }}">Editează</a>
+                <form method="post" action="{{ url_for('dashboard.appointments_delete', aid=it.id) }}"
+                    style="display:inline" onsubmit="return confirm('Ștergi programarea?');">
+                    <button class="btn btn-sm btn-outline-danger">Șterge</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

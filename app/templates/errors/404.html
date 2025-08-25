@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Pagina nu a fost găsită — 404{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4">404</h1>
+    <p class="lead">Ups… pagina pe care o cauți nu există sau a fost mutată.</p>
+    <a class="btn btn-primary mt-3" href="{{ url_for('dashboard.dashboard_home') }}">Înapoi la dashboard</a>
+</div>
+{% endblock %}

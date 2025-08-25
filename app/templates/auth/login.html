@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<h2>Autentificare</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    {{ form.email.label }} {{ form.email(class="form-control") }}
+    {{ form.password.label }} {{ form.password(class="form-control") }}
+    {{ form.submit(class="btn btn-primary mt-3") }}
+</form>
+<p class="mt-2">Nu ai cont? <a href="{{ url_for('auth.register') }}">Înregistrează-te</a></p>
+{% endblock %}
